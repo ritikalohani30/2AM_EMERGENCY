@@ -1,0 +1,639 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Campus Emergency</title><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: calm service portal. Navy and slate surfaces, small radii, red reserved for emergency actions only. */
+:root{
+  --bg:#f4f6f9; --surface:#ffffff; --surface2:#eceff4; --line:#d3d9e2;
+  --fg:#17212e; --muted:#536072; --accent:#b42318; --accent-fg:#ffffff;
+  --info:#1f4e8c; --safe:#1a7a4c; --warn:#8a5a00;
+  --f-display:'IBM Plex Sans','Segoe UI',system-ui,sans-serif;
+  --f-body:'IBM Plex Sans','Segoe UI',system-ui,sans-serif;
+  --f-mono:'IBM Plex Sans','Segoe UI',system-ui,sans-serif;
+  --ground:#e4e9f0; --road:#fbfcfd; --grass:#d5e6da; color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#11161d; --surface:#1a212b; --surface2:#232c38; --line:#323d4b;
+  --fg:#e6eaf0; --muted:#98a3b3; --accent:#d2433d; --accent-fg:#ffffff;
+  --info:#7fb0ee; --safe:#4cc38a; --warn:#e0b04a;
+  --ground:#1b232e; --road:#2a3442; --grass:#1d3326; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11161d; --surface:#1a212b; --surface2:#232c38; --line:#323d4b;
+  --fg:#e6eaf0; --muted:#98a3b3; --accent:#d2433d; --accent-fg:#ffffff;
+  --info:#7fb0ee; --safe:#4cc38a; --warn:#e0b04a;
+  --ground:#1b232e; --road:#2a3442; --grass:#1d3326; color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{background:var(--bg);color:var(--fg);font:400 16px/1.6 var(--f-body);padding-block:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+.wrap{max-width:1120px;margin-inline:auto}
+h1,h2,h3{font-family:var(--f-display);line-height:1.08;text-wrap:balance;margin:0}
+h2{font-size:clamp(1.8rem,4vw,2.6rem);font-weight:800;letter-spacing:-.02em}
+h3{font-size:1.15rem;font-weight:700}
+p{margin:0}
+a{color:var(--info)}
+:focus-visible{outline:3px solid var(--warn);outline-offset:2px;border-radius:6px}
+.mono{font-family:var(--f-mono)}
+.eyebrow{font:700 .72rem/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+button,select,input,textarea{font:inherit;color:inherit}
+.btn{display:inline-flex;align-items:center;gap:.5rem;border:1px solid var(--line);background:var(--surface2);padding:.65rem 1rem;border-radius:10px;cursor:pointer;font-weight:700;min-height:44px}
+.btn:hover{border-color:var(--info)}
+.btn.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.btn.ghost{background:transparent}
+.chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:.4rem .9rem;cursor:pointer;font-weight:500;min-height:40px}
+.chip[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+section{padding-block:clamp(48px,8vw,96px)}
+.sec-head{display:grid;gap:.75rem;margin-bottom:2rem;max-width:62ch}
+.sec-head p{color:var(--muted)}
+.demo-tag{display:inline-block;font:700 .66rem/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--warn);color:var(--warn);padding:.2rem .4rem;border-radius:4px;vertical-align:middle}
+.real-tag{border-color:var(--safe);color:var(--safe)}
+
+/* proto banner + nav */
+.banner{background:var(--surface2);border-bottom:1px solid var(--line);margin-inline:calc(-1*max(16px,env(safe-area-inset-left,0px)));padding:.5rem max(16px,env(safe-area-inset-right,0px)) .5rem max(16px,env(safe-area-inset-left,0px));font-size:.85rem;color:var(--muted);text-align:center}
+nav.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--line);margin-inline:calc(-1*max(16px,env(safe-area-inset-left,0px)));padding-inline:max(16px,env(safe-area-inset-left,0px))}
+nav.top .wrap{display:flex;align-items:center;gap:1rem;min-height:56px}
+.brand{font:800 1.05rem var(--f-display);white-space:nowrap;text-decoration:none;color:var(--fg)}
+.brand b{color:var(--accent)}
+.links{display:flex;gap:.25rem;overflow-x:auto;flex:1;scrollbar-width:none}
+.links a{color:var(--muted);text-decoration:none;padding:.4rem .7rem;border-radius:8px;white-space:nowrap;font-size:.92rem}
+.links a:hover{color:var(--fg);background:var(--surface)}
+.call112{white-space:nowrap}
+
+/* hero */
+.hero{padding-block:clamp(40px,7vw,88px) clamp(32px,5vw,56px);display:grid;grid-template-columns:1.25fr 1fr;gap:2.5rem;align-items:center}
+.hero h1{font-size:clamp(2.6rem,7vw,5.2rem);font-weight:800;letter-spacing:-.035em}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero p.lead{font-size:1.15rem;color:var(--muted);max-width:46ch;margin-top:1.25rem}
+.cta-row{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.75rem}
+.clock{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:1.5rem;display:grid;gap:.35rem;min-width:0}
+.clock .big{font:700 clamp(3rem,9vw,5.5rem)/1 var(--f-mono);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.clock .big small{font-size:.35em;color:var(--accent);margin-left:.2em}
+.clock .now{color:var(--muted);font-size:.92rem}
+.clock ul{list-style:none;margin:.75rem 0 0;padding:.75rem 0 0;border-top:1px solid var(--line);display:grid;gap:.4rem;color:var(--muted);font-size:.92rem}
+.clock li::before{content:"";display:inline-block;width:.5rem;height:.5rem;border-radius:50%;background:var(--accent);margin-right:.6rem}
+
+/* triage */
+.triage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:1.5rem}
+.situ{display:grid;gap:.6rem;align-content:start}
+.situ button{text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.9rem 1rem;cursor:pointer;display:grid;gap:.15rem;min-height:56px}
+.situ button span{color:var(--muted);font-size:.88rem}
+.situ button[aria-pressed="true"]{border-color:var(--accent);background:var(--surface2)}
+.respond{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:1.5rem;display:grid;gap:1.1rem;align-content:start;min-width:0}
+.ladder{list-style:none;padding:0;margin:0;display:grid;gap:.6rem}
+.ladder li{display:grid;grid-template-columns:2rem 1fr;gap:.75rem;align-items:start}
+.ladder .n{width:2rem;height:2rem;border-radius:50%;background:var(--surface2);border:1px solid var(--line);display:grid;place-items:center;font:700 .85rem var(--f-mono)}
+.ladder .num{font:700 1.5rem var(--f-mono);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.ladder small{color:var(--muted);display:block}
+.guide{border-top:1px solid var(--line);padding-top:1rem;color:var(--muted);font-size:.95rem}
+.guide b{color:var(--fg)}
+
+/* directory */
+.filters{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.25rem}
+.dir{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1rem}
+.contact{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1.1rem;display:grid;gap:.5rem;min-width:0}
+.contact .num{font:700 1.7rem var(--f-mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.contact .role{color:var(--muted);font-size:.92rem}
+.contact .row{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.25rem}
+.contact .btn{padding:.45rem .8rem;min-height:40px;font-size:.9rem}
+
+/* SOS */
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2rem;align-items:center}
+.sos-box{display:grid;justify-items:center;gap:1.25rem;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:2rem 1.25rem}
+.sos{width:min(220px,60vw);aspect-ratio:1;border-radius:50%;border:0;background:var(--accent);color:var(--accent-fg);font:800 3rem var(--f-display);letter-spacing:.04em;cursor:pointer;box-shadow:0 0 0 10px color-mix(in srgb,var(--accent) 22%,transparent),0 0 0 22px color-mix(in srgb,var(--accent) 10%,transparent)}
+.sos[disabled]{opacity:.5;cursor:default}
+.sos:active{transform:scale(.97)}
+.sos-status{min-height:1.5em;text-align:center;color:var(--muted)}
+.preview{width:100%;border:1px dashed var(--warn);border-radius:14px;padding:1rem;display:grid;gap:.6rem;font-size:.95rem}
+.preview dl{display:grid;grid-template-columns:auto 1fr;gap:.25rem 1rem;margin:0}
+.preview dt{color:var(--muted)} .preview dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.esc{display:grid;gap:.4rem;list-style:none;padding:0;margin:0}
+.esc li{display:flex;gap:.6rem;align-items:center;color:var(--muted)}
+.esc li.on{color:var(--fg)}
+.esc li::before{content:"";width:.6rem;height:.6rem;border-radius:50%;border:2px solid var(--line);flex:none}
+.esc li.on::before{background:var(--accent);border-color:var(--accent)}
+.check{display:flex;gap:.6rem;align-items:center;color:var(--muted);font-size:.92rem}
+.check input{width:1.1rem;height:1.1rem;accent-color:var(--accent)}
+
+/* map */
+.mapwrap{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(260px,1fr);gap:1rem;align-items:start}
+.map{background:var(--ground);border:1px solid var(--line);border-radius:18px;overflow:hidden;min-width:0}
+.map svg{display:block;width:100%;height:auto}
+.map .lbl{font:700 15px var(--f-body);fill:var(--fg);paint-order:stroke;stroke:var(--ground);stroke-width:3px;pointer-events:none}
+.bld{cursor:pointer;outline:none}
+.bld .t{fill:color-mix(in srgb,var(--c),#fff 22%)} .bld .l{fill:var(--c)} .bld .r{fill:color-mix(in srgb,var(--c),#000 28%)}
+.bld:hover .t,.bld:focus-visible .t,.bld.sel .t{fill:color-mix(in srgb,var(--c),#fff 50%)}
+.bld.sel .l,.bld:focus-visible .l{stroke:var(--warn);stroke-width:2}
+.pin{cursor:pointer;outline:none}
+.pin circle{stroke:var(--bg);stroke-width:2}
+.pin text{font:800 13px var(--f-mono);fill:#08101f;text-anchor:middle;pointer-events:none}
+.pin:hover circle,.pin:focus-visible circle,.pin.sel circle{stroke:var(--warn);stroke-width:3}
+.route{fill:none;stroke:var(--safe);stroke-width:4;stroke-dasharray:3 9;stroke-linecap:round;animation:dash 1.4s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-24}}
+.road{fill:var(--road)} .grass{fill:var(--grass)}
+.mapside{display:grid;gap:1rem}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1.1rem;display:grid;gap:.6rem}
+.panel p{color:var(--muted);font-size:.95rem}
+.legend{display:grid;gap:.5rem}
+.legend label{display:flex;gap:.6rem;align-items:center;cursor:pointer;font-size:.93rem}
+.legend input{accent-color:var(--accent);width:1.05rem;height:1.05rem}
+.dot{width:.9rem;height:.9rem;border-radius:50%;display:inline-block;flex:none}
+.note{color:var(--muted);font-size:.85rem;margin-top:.75rem}
+
+/* walk */
+.walk{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:1.5rem;display:grid;gap:1rem;min-width:0}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+label.f{display:grid;gap:.3rem;font-size:.88rem;color:var(--muted);min-width:0}
+.in{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:.6rem .75rem;min-height:44px;width:100%}
+textarea.in{min-height:110px;resize:vertical}
+.bar{height:10px;background:var(--surface2);border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--safe);transition:width .25s linear}
+.share{border:1px dashed var(--warn);border-radius:12px;padding:.85rem;display:grid;gap:.5rem;font-size:.92rem}
+.avatars{display:flex;gap:.4rem;flex-wrap:wrap}
+.avatars span{background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:.2rem .7rem;font-size:.85rem}
+.toggle{display:flex;gap:.6rem;align-items:center;font-size:.95rem}
+.toggle input{width:1.1rem;height:1.1rem;accent-color:var(--accent)}
+
+/* report */
+.reports{list-style:none;padding:0;margin:0;display:grid;gap:.6rem}
+.reports li{border:1px solid var(--line);border-radius:12px;padding:.75rem .9rem;background:var(--bg);display:grid;gap:.15rem}
+.reports small{color:var(--muted)}
+.err{color:var(--accent);min-height:1.3em;font-size:.9rem}
+.ok{color:var(--safe);font-weight:700}
+.warnbox{border-left:4px solid var(--warn);padding:.6rem .9rem;background:var(--surface2);border-radius:0 10px 10px 0;font-size:.93rem}
+
+/* tips */
+.tips{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1rem}
+.tip{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1.2rem;display:grid;gap:.4rem;min-width:0}
+.tip p{color:var(--muted);font-size:.95rem}
+.tip .tag{font:700 .72rem var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--info)}
+
+/* model */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.75rem;counter-reset:s}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:1rem;display:grid;gap:.3rem;counter-increment:s;min-width:0}
+.step::before{content:"Step " counter(s);font:700 .7rem var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.who{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem;margin-top:1.5rem}
+.who .panel h3{color:var(--fg)}
+.qa{display:grid;gap:.6rem;margin-top:1.5rem}
+details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.9rem 1.1rem}
+summary{cursor:pointer;font-weight:700;min-height:28px}
+details p{color:var(--muted);margin-top:.5rem}
+.phases{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem}
+.phase{border:1px solid var(--line);border-radius:14px;padding:1.2rem;background:var(--surface);display:grid;gap:.4rem;min-width:0}
+.phase .wk{font:700 .72rem var(--f-mono);letter-spacing:.1em;color:var(--info);text-transform:uppercase}
+.need{margin-top:1.5rem}
+.need ul,.lims{padding-left:1.2rem;margin:.5rem 0 0;display:grid;gap:.3rem;color:var(--muted)}
+.future{display:flex;flex-wrap:wrap;gap:.6rem}
+.future span{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:.5rem 1rem}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:2rem}
+footer{border-top:1px solid var(--line);padding-block:2.5rem 3.5rem;color:var(--muted);display:grid;gap:.75rem;font-size:.92rem}
+footer q{font:700 1.3rem var(--f-display);color:var(--fg);quotes:none}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:.65rem 1.1rem;border-radius:10px;font-weight:700;z-index:40;max-width:90vw}
+
+@media (max-width:860px){
+  .hero,.triage,.split,.mapwrap,.two{grid-template-columns:1fr}
+  .links{display:none}
+  nav.top .wrap{justify-content:space-between}
+  .fields{grid-template-columns:1fr}
+}
+@media (max-width:520px){.brand{font-size:.88rem}nav.top .wrap{gap:.5rem}nav.top .btn{padding:.45rem .65rem}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.route{animation:none}.bar i{transition:none}}
+
+/* professional overrides */
+h1,h2,h3{font-weight:600;letter-spacing:-.01em;line-height:1.2}
+h2{font-size:clamp(1.55rem,3vw,2.05rem);letter-spacing:-.015em}
+.hero h1{font-size:clamp(2.1rem,5vw,3.3rem);font-weight:600;letter-spacing:-.02em;line-height:1.12}
+.eyebrow{font:500 .88rem/1.3 var(--f-body);letter-spacing:0;text-transform:none;color:var(--info)}
+.demo-tag{font:500 .72rem/1 var(--f-body);letter-spacing:0;text-transform:none;border-radius:3px;padding:.2rem .4rem}
+.btn,.chip,.situ button,.in,details,.contact,.tip,.step,.phase,.panel,.respond,.walk,.clock,.map,.preview,.sos-box,.share,.reports li{border-radius:6px}
+.btn{font-weight:600}
+.btn.primary{background:var(--info);border-color:var(--info);color:#fff}
+.btn.call112,.contact .btn.primary[href="tel:112"]{background:var(--accent);border-color:var(--accent)}
+:root[data-theme="dark"] .btn.primary{color:#0b1320}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn.primary{color:#0b1320}}
+:root[data-theme="dark"] .btn.call112{color:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn.call112{color:#fff}}
+.sos{box-shadow:none;border:8px solid color-mix(in srgb,var(--accent) 22%,var(--surface));font:700 2.1rem var(--f-body);letter-spacing:.02em}
+.step::before,.phase .wk,.tip .tag{font-family:var(--f-body);text-transform:none;letter-spacing:0;font-size:.82rem;font-weight:600}
+.step::before{color:var(--info)}
+main>section{border-top:1px solid var(--line)}
+.sec-head h2+p{margin-top:.1rem}
+.banner{background:var(--surface);}
+.brand b{display:none}
+.clock h3{font-size:1.05rem}
+.clock .now{margin-top:.5rem}
+.qd{list-style:none;margin:.25rem 0 0;padding:0;display:grid}
+.qd li::before{display:none}
+.qd li{border-top:1px solid var(--line)}
+.qd a{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.8rem 0;color:var(--fg);text-decoration:none;min-height:48px}
+.qd a span{color:var(--muted);font-size:.93rem}
+.qd a b{font-size:1.3rem;font-variant-numeric:tabular-nums}
+.qd a:hover b{color:var(--info)}
+footer{gap:.5rem}
+footer p{margin:0}
+.foot-quote{font:600 1.15rem var(--f-display);color:var(--fg)}
+.credit{margin-top:1rem!important;padding-top:1.1rem;border-top:1px solid var(--line);text-align:center;font-weight:600;color:var(--fg);font-size:1rem}
+@media (max-width:860px){
+  html{scroll-padding-top:116px}
+  nav.top .wrap{flex-wrap:wrap;min-height:0;padding-block:.5rem;row-gap:.25rem}
+  .links{display:flex;order:3;flex-basis:100%}
+}
+</style>
+
+<div class="banner">Prototype v1.0. Campus numbers are demo data and the SOS is simulated. Nothing on this page contacts real emergency services.</div>
+<nav class="top"><div class="wrap">
+  <a class="brand" href="#top">Campus Emergency</a>
+  <div class="links">
+    <a href="#help">Get help</a><a href="#directory">Contacts</a><a href="#sos">SOS</a><a href="#map">Map</a><a href="#walk">Walk with me</a><a href="#report">Report</a><a href="#tips">Safety tips</a><a href="#model">How it works</a><a href="#pilot">Pilot</a>
+  </div>
+  <button class="btn ghost" id="themeBtn" type="button" aria-label="Switch colour theme">Theme</button>
+  <a class="btn primary call112" href="tel:112">Call 112</a>
+</div></nav>
+
+<main class="wrap" id="top">
+<header class="hero">
+  <div>
+    <p class="eyebrow">Student safety at Lovely Professional University</p>
+    <h1 style="margin-top:1rem">Your safety.<br>One tap away.</h1>
+    <p class="lead">Emergencies do not wait for office hours. Pick what is happening, see who answers, and reach them. People respond. This site only routes you faster.</p>
+    <div class="cta-row">
+      <a class="btn primary" href="#help">I need help now</a>
+      <a class="btn" href="#walk">I'm walking alone</a>
+      <a class="btn ghost" href="#map">Find a help point</a>
+    </div>
+  </div>
+  <aside class="clock" aria-label="Quick dial">
+    <h3>Call now</h3>
+    <ul class="qd">
+      <li><a href="tel:112"><span>National emergency</span><b>112</b></a></li>
+      <li><a href="tel:100"><span>Campus Security (demo ext.)</span><b>100</b></a></li>
+      <li><a href="tel:301"><span>Medical Centre (demo ext.)</span><b>301</b></a></li>
+    </ul>
+    <div class="now">Local time <span id="nowTime">--:--</span></div>
+  </aside>
+</header>
+
+<section id="help">
+  <div class="sec-head"><span class="eyebrow">Get help</span><h2>What is happening?</h2><p>Choose the closest match. You get the responder, a backup and what to do while you wait. 112 is always one tap away.</p></div>
+  <div class="triage">
+    <div class="situ" id="situ" role="group" aria-label="Choose your situation"></div>
+    <div class="respond" id="respond" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="directory">
+  <div class="sec-head"><span class="eyebrow">Emergency contact directory</span><h2>Every number in one place</h2><p>Numbers are also shown as plain text, so you can dial them even if this page stops loading.</p></div>
+  <div class="filters" id="filters" role="group" aria-label="Filter contacts">
+    <button class="chip" type="button" data-f="all" aria-pressed="true">All</button>
+    <button class="chip" type="button" data-f="campus" aria-pressed="false">Campus (demo)</button>
+    <button class="chip" type="button" data-f="national" aria-pressed="false">National</button>
+  </div>
+  <div class="dir" id="dir"></div>
+</section>
+
+<section id="sos">
+  <div class="split">
+    <div class="sec-head" style="margin:0"><span class="eyebrow">SOS assistance</span><h2>See how an alert would work</h2>
+      <p>Tap SOS to start a 5 second countdown. You can cancel at any time. When it finishes, you see exactly what a live alert would contain. In this prototype nothing is sent.</p>
+      <label class="check"><input type="checkbox" id="noAnswer"> Simulate that Campus Security does not answer</label>
+      <p class="warnbox"><b>In a real emergency, call 112 now.</b> Do not rely on this demo.</p>
+    </div>
+    <div class="sos-box">
+      <button class="sos" id="sosBtn" type="button" aria-label="SOS, start a five second countdown">SOS</button>
+      <div class="sos-status" id="sosStatus" aria-live="polite">Ready. Nothing will be sent.</div>
+      <button class="btn" id="sosCancel" type="button" hidden>Cancel</button>
+      <div class="preview" id="sosPreview" hidden></div>
+    </div>
+  </div>
+</section>
+
+<section id="map">
+  <div class="sec-head"><span class="eyebrow">Campus safety map</span><h2>Know where help is before you need it</h2><p>Select a building or a marker. The green dashed line is a sample well-lit route from the hostels to the library.</p></div>
+  <div class="mapwrap">
+    <div class="map"><svg id="mapSvg" viewBox="0 0 900 500" role="img" aria-label="Isometric sample map of the campus with help points"></svg></div>
+    <div class="mapside">
+      <div class="panel" id="mapInfo" aria-live="polite"></div>
+      <div class="panel legend">
+        <h3>Layers</h3>
+        <label><input type="checkbox" id="lyPins" checked><span class="dot" style="background:var(--warn)"></span> Help points</label>
+        <label><input type="checkbox" id="lyRoute" checked><span class="dot" style="background:var(--safe)"></span> Well-lit route</label>
+        <label><input type="checkbox" id="lyLbl" checked><span class="dot" style="background:var(--info)"></span> Building names</label>
+        <p style="font-size:.85rem">S security · M medical · P emergency phone · G gate</p>
+      </div>
+    </div>
+  </div>
+  <p class="note">Illustrative layout, not to scale, and not the official LPU map. Positions are sample help points to be replaced with verified ones.</p>
+</section>
+
+<section id="walk">
+  <div class="split" style="align-items:start">
+    <div class="sec-head" style="margin:0"><span class="eyebrow">Walk with me</span><h2>Someone knows you are on your way</h2>
+      <p>Pick where you are and where you are going. Start the walk and a check-in timer runs. Tap "I've arrived" when you are there. If you miss the check-in, you see what a live version would do.</p>
+      <p class="note">Demo speed: one minute of walking runs in 3 seconds here. Location sharing is a preview only. This page never reads your location.</p>
+    </div>
+    <div class="walk" id="walkBox">
+      <div class="fields">
+        <label class="f">From<select class="in" id="wFrom"></select></label>
+        <label class="f">To<select class="in" id="wTo"></select></label>
+      </div>
+      <label class="toggle"><input type="checkbox" id="wShare" checked> Preview live location sharing with my trusted contacts</label>
+      <div class="share" id="wSharePrev"><b>Sharing preview</b><div class="avatars"><span>Hostel warden</span><span>Roommate</span><span>Campus Security</span></div><span style="color:var(--muted)">A live version would show them your position until you arrive.</span></div>
+      <div class="bar" aria-hidden="true"><i id="wBar"></i></div>
+      <div id="wStatus" aria-live="polite" style="color:var(--muted)">Not started.</div>
+      <div style="display:flex;gap:.6rem;flex-wrap:wrap">
+        <button class="btn primary" id="wStart" type="button">Start walk</button>
+        <button class="btn" id="wDone" type="button" hidden>I've arrived</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="report">
+  <div class="sec-head"><span class="eyebrow">Incident reporting</span><h2>Report something that is not urgent</h2><p>Use this for a broken light, a suspicious situation you noticed, or a near miss. Anything urgent is a phone call, not a form.</p></div>
+  <div class="split" style="align-items:start">
+    <form class="walk" id="repForm" novalidate>
+      <div class="fields">
+        <label class="f">Category<select class="in" id="rCat"><option>Poor lighting</option><option>Suspicious activity</option><option>Harassment</option><option>Theft</option><option>Medical concern</option><option>Safety hazard</option><option>Other</option></select></label>
+        <label class="f">Location<select class="in" id="rLoc"></select></label>
+        <label class="f">Time<input class="in" id="rTime" type="time"></label>
+        <label class="f">Your name (optional)<input class="in" id="rName" type="text" autocomplete="off"></label>
+      </div>
+      <label class="f">What happened<textarea class="in" id="rDet" placeholder="Describe what you saw, where exactly and when."></textarea></label>
+      <div class="err" id="rErr" role="alert"></div>
+      <div><button class="btn primary" type="submit">Submit report</button></div>
+      <p class="note" style="margin:0">Demo only. Reports stay in this browser and are not sent to anyone.</p>
+    </form>
+    <div class="walk">
+      <h3>Reports in this browser</h3>
+      <ul class="reports" id="repList"></ul>
+    </div>
+  </div>
+</section>
+
+<section id="tips">
+  <div class="sec-head"><span class="eyebrow">Late-night safety tips</span><h2>Six habits for after dark</h2></div>
+  <div class="tips" id="tipsGrid"></div>
+</section>
+
+<section id="model">
+  <div class="sec-head"><span class="eyebrow">How it works</span><h2>Software routes. People respond.</h2><p>The flow is short on purpose, so it still works when you are stressed.</p></div>
+  <div class="steps">
+    <div class="step"><h3>Student</h3><p>Has an emergency or feels unsafe.</p></div>
+    <div class="step"><h3>Opens the site</h3><p>Mobile first and lightweight.</p></div>
+    <div class="step"><h3>Picks an option</h3><p>Emergency or support type.</p></div>
+    <div class="step"><h3>Finds the contact</h3><p>Responder, backup and 112.</p></div>
+    <div class="step"><h3>Connects</h3><p>One tap to a trained person.</p></div>
+  </div>
+  <div class="who">
+    <div class="panel"><h3>Who actually answers?</h3><p>Feeling unsafe: Campus Security control room, on duty all night. Medical: Campus Medical Centre, 112 for an ambulance. Fire or serious danger: 112.</p></div>
+    <div class="panel"><h3>Harassment or women's safety</h3><p>Women's helpline 1091 and the college's designated officer.</p></div>
+    <div class="panel"><h3>Mental distress</h3><p>Tele-MANAS 14416, free and open 24x7, and the college counsellor.</p></div>
+  </div>
+  <div class="qa">
+    <details><summary>Is the support a human?</summary><p>Yes. Every call reaches a trained person such as campus security or medical staff. The website is a fast route to them, not a chatbot.</p></details>
+    <details><summary>Will help actually connect?</summary><p>No system is 100% guaranteed, so every step has a fallback: a backup contact, then 112, always one tap away. Calls use the phone network, numbers show as text, and each number gets a monthly test call.</p></details>
+    <details><summary>Who runs it at 2 AM?</summary><p>People already on night duty respond: security control room, hostel wardens and medical staff. A faculty coordinator keeps the directory accurate and reviews reports each morning. The student team maintains the site.</p></details>
+  </div>
+  <p class="note">Contact answers describe the operating model proposed with the college. Campus contacts are to be confirmed.</p>
+</section>
+
+<section id="pilot">
+  <div class="sec-head"><span class="eyebrow">Pilot plan</span><h2>A small, measurable start</h2><p>We are not asking the college to trust an untested system. Proposed timeline, open to adjustment.</p></div>
+  <div class="phases">
+    <div class="phase"><span class="wk">Phase 1 · Weeks 1–2</span><h3>Verify</h3><p>Replace demo numbers with official ones. College nominates a coordinator.</p></div>
+    <div class="phase"><span class="wk">Phase 2 · Weeks 3–8</span><h3>Pilot</h3><p>Run in one hostel block or batch, with night-time test calls and drills.</p></div>
+    <div class="phase"><span class="wk">Phase 3 · Week 9</span><h3>Review</h3><p>Measure answer rate, time to answer and feedback. Decide on campus-wide rollout.</p></div>
+  </div>
+  <div class="two need">
+    <div class="panel"><h3>What we need from the college</h3><ul><li>Official, verified contact list</li><li>A nominated faculty coordinator</li><li>Permission for night test drills</li></ul></div>
+    <div class="panel"><h3>Limitations</h3><ul class="lims"><li>Depends on internet access</li><li>A real SOS needs proper integration</li><li>Contacts must be verified and kept current</li><li>Location sharing needs permissions</li><li>Not connected to real campus emergency services yet</li></ul></div>
+  </div>
+  <div class="sec-head" style="margin-top:3rem"><span class="eyebrow">Future scope</span><h3>Where this goes next</h3></div>
+  <div class="future"><span>GPS live location sharing</span><span>Campus security integration</span><span>Real-time notifications</span><span>Verified night shuttle tracking</span><span>Emergency contact automation</span><span>Mobile app</span><span>AI assistance, with safeguards</span></div>
+</section>
+
+<footer>
+  <p class="foot-quote">Because no student should feel helpless at 2 AM.</p>
+  <p>B.Tech CSE student project. Prototype v1.0 with demo data and a simulated SOS.</p>
+  <p>National numbers: 112 emergency, 1091 women's helpline, 14416 Tele-MANAS.</p>
+  <p class="credit">Made for Safety from Ritika</p>
+</footer>
+</main>
+
+<script>
+(function(){
+var $=function(s){return document.querySelector(s)};
+var toastT;
+function toast(m){var t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);clearTimeout(toastT);toastT=setTimeout(function(){t.remove()},2200)}
+function copy(txt){try{navigator.clipboard.writeText(txt).then(function(){toast('Copied '+txt)},function(){toast(txt)})}catch(e){toast(txt)}}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+/* theme */
+try{var sv=localStorage.getItem('ce-theme');if(sv==='dark'||sv==='light')document.documentElement.setAttribute('data-theme',sv)}catch(e){}
+$('#themeBtn').addEventListener('click',function(){
+  var r=document.documentElement,cur=r.getAttribute('data-theme');
+  if(!cur)cur=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';
+  var nx=cur==='dark'?'light':'dark';r.setAttribute('data-theme',nx);try{localStorage.setItem('ce-theme',nx)}catch(e){}
+});
+/* clock */
+function tick(){var d=new Date();$('#nowTime').textContent=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}
+tick();setInterval(tick,20000);
+
+/* data */
+var C={
+ sec:{id:'sec',name:'Campus Security Control Room',num:'100',ext:true,role:'On duty all night. First call for feeling unsafe or threatened.',scope:'campus'},
+ med:{id:'med',name:'Campus Medical Centre',num:'301',ext:true,role:'Medical emergencies and first aid on campus.',scope:'campus'},
+ war:{id:'war',name:'Hostel Warden / Duty Officer',num:'210',ext:true,role:'Backup if Security does not answer within 30 seconds.',scope:'campus'},
+ n112:{id:'n112',name:'National Emergency Number',num:'112',ext:false,role:'Police, fire and ambulance. Always one tap away.',scope:'national'},
+ w1091:{id:'w1091',name:"Women's Helpline",num:'1091',ext:false,role:'National helpline for harassment and women\'s safety.',scope:'national'},
+ tm:{id:'tm',name:'Tele-MANAS',num:'14416',ext:false,role:'Free, 24x7 national mental health helpline.',scope:'national'}
+};
+var ORDER=['sec','med','war','n112','w1091','tm'];
+var SITU=[
+ {k:'unsafe',t:'Feeling unsafe or threatened',s:'Walking alone, being followed',p:'sec',b:'war',g:'Move toward light and people. Keep the call connected and tell them where you are. Do not go somewhere isolated.'},
+ {k:'medical',t:'Medical emergency',s:'Injury, illness, someone unwell',p:'med',b:'n112',g:'Stay with the person. Do not move someone with a serious injury. Send someone to meet the responders at the entrance.'},
+ {k:'fire',t:'Fire or serious danger',s:'Smoke, fire, a weapon, a crowd emergency',p:'n112',b:'sec',g:'Get out first, call second. Use stairs, not lifts. Move well away from the building and wait for responders.'},
+ {k:'harass',t:'Harassment or women\'s safety',s:'Stalking, abuse, unwanted contact',p:'w1091',b:'sec',g:'Go to a safe, lit place. Note the time and place. You can also tell the college\'s designated officer and report it below later.'},
+ {k:'mind',t:'Mental distress',s:'Panic, hopelessness, thoughts of self-harm',p:'tm',b:'war',g:'You are not alone. Call and say how you feel. If you are in immediate danger, call 112. Stay near a person you trust.'}
+];
+var PLACES=['Main Gate','Security Control Room','Medical Centre','Hostel Block A','Hostel Block B','Library','Academic Block','Night Canteen','Auditorium'];
+var TIPS=[
+ ['Before you leave','Share your route','Tell a friend or roommate where you are going and when you expect to arrive.'],
+ ['On the way','Stay on lit paths','Take the busier, well-lit route even if it is longer. The map marks a sample one.'],
+ ['On the way','Keep your phone ready','Charge it before dark. Keep it in a pocket, not buried in a bag, with 112 within reach.'],
+ ['Awareness','Keep one ear free','Lower the volume or use one earbud so you can hear people and vehicles nearby.'],
+ ['Travel','Move in groups','Walk back with friends when you can. Wait for them instead of crossing campus alone.'],
+ ['Trust yourself','Act on a bad feeling','If something feels wrong, head to a security point or a crowded place and call. You never need a bigger reason.']
+];
+
+/* triage */
+var cur=null;
+function renderSitu(){
+  $('#situ').innerHTML=SITU.map(function(x){return '<button type="button" data-k="'+x.k+'" aria-pressed="'+(cur===x.k)+'"><b>'+esc(x.t)+'</b><span>'+esc(x.s)+'</span></button>'}).join('');
+}
+function ctag(c){return c.ext?'<span class="demo-tag">Demo ext.</span>':'<span class="demo-tag real-tag">National</span>'}
+function renderRespond(){
+  var el=$('#respond');
+  if(!cur){el.innerHTML='<h3>Choose a situation</h3><p style="color:var(--muted)">Example: medical help needed opens the Medical emergency card and shows the Medical Centre (demo ext. 301).</p>';return}
+  var x=SITU.filter(function(s){return s.k===cur})[0],p=C[x.p],b=C[x.b];
+  el.innerHTML='<span class="eyebrow">Your answer</span><h3>'+esc(x.t)+'</h3><ol class="ladder">'
+   +'<li><span class="n">1</span><div><b>Call '+esc(p.name)+'</b> '+ctag(p)+'<div class="num">'+(p.ext?'ext. ':'')+p.num+'</div><small>'+esc(p.role)+'</small><div class="row" style="margin-top:.5rem;display:flex;gap:.5rem;flex-wrap:wrap"><a class="btn primary" href="tel:'+p.num+'">Call</a><button class="btn" type="button" data-copy="'+p.num+'">Copy number</button></div></div></li>'
+   +'<li><span class="n">2</span><div><b>No answer in 30 seconds? Call '+esc(b.name)+'</b> '+ctag(b)+'<div class="num">'+(b.ext?'ext. ':'')+b.num+'</div></div></li>'
+   +'<li><span class="n">3</span><div><b>Still nothing? Call 112</b><div class="num">112</div><small>The national emergency number. Never a dead end.</small></div></li></ol>'
+   +'<div class="guide"><b>While you wait:</b> '+esc(x.g)+'</div>';
+}
+$('#situ').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;cur=b.dataset.k;renderSitu();renderRespond()});
+document.addEventListener('click',function(e){var b=e.target.closest('[data-copy]');if(b)copy(b.dataset.copy)});
+renderSitu();renderRespond();
+
+/* directory */
+var filt='all';
+function renderDir(){
+  $('#dir').innerHTML=ORDER.map(function(id){return C[id]}).filter(function(c){return filt==='all'||c.scope===filt}).map(function(c){
+    return '<article class="contact"><div>'+ctag(c)+'</div><h3>'+esc(c.name)+'</h3><div class="num">'+(c.ext?'ext. ':'')+c.num+'</div><div class="role">'+esc(c.role)+'</div><div class="row"><a class="btn primary" href="tel:'+c.num+'">Call</a><button class="btn" type="button" data-copy="'+c.num+'">Copy</button></div></article>'}).join('');
+}
+$('#filters').addEventListener('click',function(e){var b=e.target.closest('.chip');if(!b)return;filt=b.dataset.f;[].forEach.call(document.querySelectorAll('#filters .chip'),function(c){c.setAttribute('aria-pressed',c===b)});renderDir()});
+renderDir();
+
+/* SOS */
+var sosT=null,sosN=0,escT=[];
+function stopSos(){clearInterval(sosT);sosT=null;escT.forEach(clearTimeout);escT=[]}
+$('#sosBtn').addEventListener('click',function(){
+  if(sosT)return;
+  sosN=5;$('#sosPreview').hidden=true;$('#sosCancel').hidden=false;$('#sosBtn').disabled=true;
+  $('#sosStatus').textContent='Sending in '+sosN+'… (preview only)';
+  sosT=setInterval(function(){sosN--;
+    if(sosN>0){$('#sosStatus').textContent='Sending in '+sosN+'… (preview only)';return}
+    stopSos();finishSos();
+  },1000);
+});
+$('#sosCancel').addEventListener('click',function(){stopSos();$('#sosBtn').disabled=false;$('#sosCancel').hidden=true;$('#sosStatus').textContent='Cancelled. Nothing was sent.'});
+function finishSos(){
+  $('#sosCancel').hidden=true;$('#sosBtn').disabled=false;
+  $('#sosStatus').textContent='Preview complete. Nothing was sent.';
+  var t=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+  var p=$('#sosPreview');p.hidden=false;
+  p.innerHTML='<b>A live alert would contain</b><dl><dt>Who</dt><dd>Your name and room (from your profile)</dd><dt>Where</dt><dd>Sample location: Hostel Block B</dd><dt>When</dt><dd>'+t+'</dd><dt>To</dt><dd>Campus Security Control Room</dd></dl>'
+   +'<ul class="esc" id="escList"><li class="on">Calling Campus Security (ext. 100)</li><li>No answer in 30 seconds: call hostel warden</li><li>Still no answer: 112 is one tap away</li><li>Attempt recorded for staff follow-up</li></ul>';
+  var items=p.querySelectorAll('#escList li');
+  if($('#noAnswer').checked){
+    escT.push(setTimeout(function(){items[1].classList.add('on');items[0].classList.remove('on')},2500));
+    escT.push(setTimeout(function(){items[2].classList.add('on');items[1].classList.remove('on')},5000));
+    escT.push(setTimeout(function(){items[3].classList.add('on')},6500));
+    p.insertAdjacentHTML('beforeend','<small style="color:var(--muted)">Demo speed: 30 seconds runs as 2.5 seconds.</small>');
+  } else {escT.push(setTimeout(function(){items[3].classList.add('on')},1500))}
+}
+
+/* walk */
+function fillSelect(id,def){$(id).innerHTML=PLACES.map(function(p,i){return '<option'+(i===def?' selected':'')+'>'+p+'</option>'}).join('')}
+fillSelect('#wFrom',4);fillSelect('#wTo',5);fillSelect('#rLoc',0);
+var wT=null;
+$('#wShare').addEventListener('change',function(){$('#wSharePrev').hidden=!this.checked});
+$('#wStart').addEventListener('click',function(){
+  var a=$('#wFrom').value,b=$('#wTo').value;
+  if(a===b){$('#wStatus').textContent='Choose two different places.';return}
+  var mins=4+((PLACES.indexOf(a)*3+PLACES.indexOf(b)*5)%9);
+  var total=mins*3000,start=Date.now();
+  clearInterval(wT);$('#wBar').style.width='0';$('#wDone').hidden=false;$('#wStart').hidden=true;
+  $('#wStatus').innerHTML='Walking from <b>'+esc(a)+'</b> to <b>'+esc(b)+'</b>. Check-in in about '+mins+' minutes (demo speed).'+($('#wShare').checked?' Sharing preview on.':'');
+  wT=setInterval(function(){var f=Math.min(1,(Date.now()-start)/total);$('#wBar').style.width=(f*100)+'%';
+    if(f>=1){clearInterval(wT);$('#wStatus').innerHTML='<b style="color:var(--accent)">Check-in missed.</b> A live version would now call you, then alert your trusted contacts and Campus Security. Nothing was sent.';$('#wDone').hidden=true;$('#wStart').hidden=false;$('#wStart').textContent='Start again'}
+  },200);
+});
+$('#wDone').addEventListener('click',function(){clearInterval(wT);$('#wBar').style.width='100%';$('#wStatus').innerHTML='<span class="ok">Arrived safely.</span> Sharing stopped.';$('#wDone').hidden=true;$('#wStart').hidden=false;$('#wStart').textContent='Start another walk'});
+
+/* report */
+var reps=[];
+try{reps=JSON.parse(localStorage.getItem('ce-reports')||'[]')}catch(e){reps=[]}
+function nowHM(){var d=new Date();return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
+$('#rTime').value=nowHM();
+function renderReps(){
+  $('#repList').innerHTML=reps.length?reps.slice().reverse().map(function(r){return '<li><b>'+esc(r.cat)+'</b> · '+esc(r.loc)+' · '+esc(r.time)+'<small>'+esc(r.det)+'</small><small>'+(r.name?esc(r.name):'Anonymous')+'</small></li>'}).join(''):'<li><small>No reports yet. Submitted reports appear here.</small></li>';
+}
+$('#repForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  var det=$('#rDet').value.trim();
+  if(det.length<10){$('#rErr').textContent='Add a little more detail so staff can act on it (at least 10 characters).';$('#rDet').focus();return}
+  $('#rErr').textContent='';
+  reps.push({cat:$('#rCat').value,loc:$('#rLoc').value,time:$('#rTime').value||nowHM(),name:$('#rName').value.trim(),det:det});
+  try{localStorage.setItem('ce-reports',JSON.stringify(reps))}catch(e2){}
+  $('#rDet').value='';renderReps();toast('Report saved in this browser. Nothing was sent.');
+});
+renderReps();
+
+/* tips */
+$('#tipsGrid').innerHTML=TIPS.map(function(t){return '<article class="tip"><span class="tag">'+t[0]+'</span><h3>'+t[1]+'</h3><p>'+t[2]+'</p></article>'}).join('');
+
+/* isometric map */
+var NS='http://www.w3.org/2000/svg',TW=78,TH=39,OX=450,OY=66,ZU=22;
+function P(x,y,z){return [OX+(x-y)*TW/2,OY+(x+y)*TH/2-(z||0)*ZU]}
+function pts(a){return a.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1)}).join(' ')}
+var svg=$('#mapSvg');
+function el(tag,attrs,parent){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);(parent||svg).appendChild(e);return e}
+var GW=12,GD=10;
+el('polygon',{points:pts([P(-.5,-.5),P(GW+.5,-.5),P(GW+.5,GD+.5),P(-.5,GD+.5)]),fill:'var(--ground)',stroke:'var(--line)'});
+function flat(x,y,w,d,cls){el('polygon',{points:pts([P(x,y),P(x+w,y),P(x+w,y+d),P(x,y+d)]),class:cls})}
+
+flat(0,4,GW,1.1,'road');flat(5,0,1.1,GD,'road');
+flat(0.3,7.9,3.4,1.8,'grass');flat(7,7.6,1.8,1.9,'grass');
+var info={
+ gate:{n:'Main Gate',d:'Entry and exit. A staffed security desk and an emergency phone are sample help points here.'},
+ sec:{n:'Security Control Room',d:'Demo ext. 100. On duty all night. First call for feeling unsafe or threatened.'},
+ med:{n:'Medical Centre',d:'Demo ext. 301. Medical emergencies and first aid. For an ambulance, call 112.'},
+ ha:{n:'Hostel Block A',d:'Residence block. Hostel warden and duty officer: demo ext. 210.'},
+ hb:{n:'Hostel Block B',d:'Residence block. Start of the sample well-lit route to the library.'},
+ lib:{n:'Library',d:'Open late in exam periods. End of the sample well-lit route.'},
+ acad:{n:'Academic Block',d:'Classrooms and labs. Mostly empty at night, so use the lit main road.'},
+ can:{n:'Night Canteen',d:'A busy, lit spot after dark. A good place to wait for friends.'},
+ aud:{n:'Auditorium',d:'Event venue. Check lighting on the approach after evening events.'},
+ p1:{n:'Emergency phone post',d:'Sample post on the main road. Press for a direct line to Security (demo).'},
+ p2:{n:'Emergency phone post',d:'Sample post near the hostels (demo).'},
+ p3:{n:'Emergency phone post',d:'Sample post near the library (demo).'}
+};
+var B=[
+ {id:'ha',x:.7,y:.7,w:3.2,d:1.7,h:2.3,c:'#6b86b8'},
+ {id:'can',x:2.6,y:2.5,w:1.5,d:1.1,h:.9,c:'#b99455'},
+ {id:'lib',x:6.9,y:.7,w:2,d:2.1,h:2,c:'#8a7fb0'},
+ {id:'acad',x:9.5,y:.6,w:2,d:2.5,h:2.6,c:'#5f9aa8'},
+ {id:'hb',x:.7,y:6.1,w:3,d:1.7,h:2.3,c:'#6b86b8'},
+ {id:'sec',x:6.5,y:6.1,w:1.5,d:1.2,h:1,c:'#b9574a'},
+ {id:'med',x:8.7,y:5.9,w:2.2,d:1.8,h:1.5,c:'#5b9f82'},
+ {id:'aud',x:9,y:8,w:2.2,d:1.6,h:1.7,c:'#a6788f'},
+ {id:'gate',x:4.4,y:8.9,w:.55,d:.55,h:1.3,c:'#98a3b8'},
+ {id:'gate2',x:6.2,y:8.9,w:.55,d:.55,h:1.3,c:'#98a3b8'}
+].sort(function(a,b){return (a.x+a.y+a.w/2+a.d/2)-(b.x+b.y+b.w/2+b.d/2)});
+var routeG=el('polyline',{points:pts([P(2.2,5.9,0),P(2.2,4.55,0),P(5.55,4.55,0),P(5.55,2.2,0),P(6.8,2.2,0)]),class:'route',id:'routeLine'});
+var lblG=el('g',{id:'lblG'}),bldEls={};
+B.forEach(function(b){
+  var g=el('g',{class:'bld',tabindex:0,role:'button','aria-label':(info[b.id.replace('2','')]||{}).n||'Building',style:'--c:'+b.c});
+  var x=b.x,y=b.y,w=b.w,d=b.d,h=b.h,key=b.id.replace('2','');
+  el('polygon',{points:pts([P(x,y+d,0),P(x+w,y+d,0),P(x+w,y+d,h),P(x,y+d,h)]),class:'l'},g);
+  el('polygon',{points:pts([P(x+w,y,0),P(x+w,y+d,0),P(x+w,y+d,h),P(x+w,y,h)]),class:'r'},g);
+  el('polygon',{points:pts([P(x,y,h),P(x+w,y,h),P(x+w,y+d,h),P(x,y+d,h)]),class:'t'},g);
+  g.addEventListener('click',function(){pick(key)});
+  g.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(key)}});
+  (bldEls[key]=bldEls[key]||[]).push(g);
+  if(b.id!=='gate2'){var c=P(x+w/2,y+d/2,h+.2);var t=el('text',{x:c[0],y:c[1]-6,'text-anchor':'middle',class:'lbl'},lblG);t.textContent=info[key].n}
+});
+var pinG=el('g',{id:'pinG'}),pinEls={};
+[['p1','P',5.55,3.1,0,'#ffc24a'],['p2','P',2.2,5.4,0,'#ffc24a'],['p3','P',5.55,1.7,0,'#ffc24a'],['sec','S',7.25,6.7,1.3,'#ffc24a'],['med','M',9.8,6.8,1.8,'#ffc24a'],['gate','G',5.5,9.2,1.9,'#ffc24a']].forEach(function(a){
+  var p=P(a[2],a[3],a[4]+.5),g=el('g',{class:'pin',tabindex:0,role:'button','aria-label':info[a[0]].n+' help point'},pinG);
+  el('circle',{cx:p[0],cy:p[1]-16,r:13,fill:a[5]},g);var t=el('text',{x:p[0],y:p[1]-11},g);t.textContent=a[1];
+  g.addEventListener('click',function(){pick(a[0])});
+  g.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(a[0])}});
+  (pinEls[a[0]]=pinEls[a[0]]||[]).push(g);
+});
+function pick(k){
+  document.querySelectorAll('#mapSvg .sel').forEach(function(n){n.classList.remove('sel')});
+  (bldEls[k]||[]).concat(pinEls[k]||[]).forEach(function(n){n.classList.add('sel')});
+  var i=info[k],isPin=/^p\d/.test(k);
+  $('#mapInfo').innerHTML='<span class="eyebrow">'+(isPin?'Help point':'Place')+'</span><h3>'+esc(i.n)+'</h3><p>'+esc(i.d)+'</p>'+(k==='sec'?'<a class="btn primary" href="tel:100">Call ext. 100 (demo)</a>':'')+(k==='med'?'<a class="btn primary" href="tel:301">Call ext. 301 (demo)</a>':'');
+}
+pick('sec');
+$('#lyPins').addEventListener('change',function(){$('#pinG').style.display=this.checked?'':'none'});
+$('#lyRoute').addEventListener('change',function(){$('#routeLine').style.display=this.checked?'':'none'});
+$('#lyLbl').addEventListener('change',function(){$('#lblG').style.display=this.checked?'':'none'});
+/* keep pins above labels */
+svg.appendChild(lblG);svg.appendChild(pinG);
+})();
+</script>
+
+</body></html>
